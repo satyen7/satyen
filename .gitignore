@@ -1,0 +1,7 @@
+.env
+tokens.json
+analysis_output.json
+__pycache__/
+*.pyc
+.venv/
+venv/

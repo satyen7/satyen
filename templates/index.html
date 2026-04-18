@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plaid Banking Integration</title>
+  <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f7fa;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 40px;
+      width: 480px;
+      max-width: 95vw;
+    }
+    h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { color: #6b7280; font-size: 0.9rem; margin-bottom: 28px; }
+    .targets {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .target-chip {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .sandbox-badge {
+      display: inline-block;
+      background: #fef9c3;
+      color: #713f12;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+    #link-btn {
+      width: 100%;
+      padding: 14px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    #link-btn:hover { background: #1d4ed8; }
+    #link-btn:disabled { background: #93c5fd; cursor: not-allowed; }
+    .divider { border: none; border-top: 1px solid #e5e7eb; margin: 28px 0; }
+    #institutions h3 { font-size: 0.9rem; color: #374151; margin-bottom: 12px; }
+    .inst-list { list-style: none; }
+    .inst-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 0.9rem;
+    }
+    .inst-dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; }
+    .empty { color: #9ca3af; font-size: 0.88rem; }
+    .creds {
+      margin-top: 24px;
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 0.82rem;
+      color: #6b7280;
+    }
+    .creds strong { color: #374151; }
+    .status-msg { margin-top: 14px; font-size: 0.88rem; color: #16a34a; min-height: 20px; }
+    .error-msg { color: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Plaid Banking Integration</h1>
+    <p class="subtitle">Link your investment and banking accounts for daily analysis.</p>
+
+    <div class="targets">
+      <span class="target-chip">Fidelity</span>
+      <span class="target-chip">Schwab</span>
+      <span class="target-chip">Chase</span>
+    </div>
+
+    <div class="sandbox-badge">&#9679; Sandbox Mode</div>
+
+    <button id="link-btn">+ Link a Bank Account</button>
+    <div id="status-msg" class="status-msg"></div>
+
+    <hr class="divider" />
+
+    <div id="institutions">
+      <h3>Linked Institutions</h3>
+      <ul class="inst-list" id="inst-list">
+        <li class="empty">Loading…</li>
+      </ul>
+    </div>
+
+    <div class="creds">
+      <strong>Sandbox credentials:</strong><br />
+      Username: <code>user_good</code> &nbsp;|&nbsp; Password: <code>pass_good</code>
+    </div>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById("status-msg");
+    const instList = document.getElementById("inst-list");
+
+    async function loadLinked() {
+      const res = await fetch("/api/linked_institutions");
+      const institutions = await res.json();
+      if (institutions.length === 0) {
+        instList.innerHTML = '<li class="empty">No institutions linked yet.</li>';
+      } else {
+        instList.innerHTML = institutions
+          .map(i => `<li class="inst-item"><span class="inst-dot"></span>${i.name}</li>`)
+          .join("");
+      }
+    }
+
+    document.getElementById("link-btn").addEventListener("click", async () => {
+      const btn = document.getElementById("link-btn");
+      btn.disabled = true;
+      statusEl.textContent = "";
+      statusEl.className = "status-msg";
+
+      try {
+        const tokenRes = await fetch("/api/create_link_token", { method: "POST" });
+        const { link_token } = await tokenRes.json();
+
+        const handler = Plaid.create({
+          token: link_token,
+          onSuccess: async (public_token, metadata) => {
+            const res = await fetch("/api/exchange_token", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                public_token,
+                institution: metadata.institution,
+              }),
+            });
+            const data = await res.json();
+            statusEl.textContent = `✓ Successfully linked ${data.institution}`;
+            loadLinked();
+          },
+          onExit: (err) => {
+            if (err) {
+              statusEl.textContent = `Link cancelled: ${err.error_message || err.error_code}`;
+              statusEl.className = "status-msg error-msg";
+            }
+          },
+          onEvent: () => {},
+        });
+
+        handler.open();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    loadLinked();
+  </script>
+</body>
+</html>

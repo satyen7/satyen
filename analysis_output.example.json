@@ -1,0 +1,154 @@
+{
+  "report_date": "2026-04-18",
+  "raw_data": {
+    "report_date": "2026-04-18",
+    "days_covered": 30,
+    "institutions": [
+      {
+        "institution_id": "ins_3",
+        "institution_name": "Chase",
+        "accounts": [
+          {
+            "account_id": "abc123",
+            "name": "Chase Checking",
+            "type": "depository",
+            "subtype": "checking",
+            "current_balance": 4821.50,
+            "available_balance": 4750.00,
+            "iso_currency_code": "USD"
+          },
+          {
+            "account_id": "abc456",
+            "name": "Chase Savings",
+            "type": "depository",
+            "subtype": "savings",
+            "current_balance": 12300.00,
+            "available_balance": 12300.00,
+            "iso_currency_code": "USD"
+          }
+        ],
+        "transactions": [
+          {
+            "transaction_id": "tx_001",
+            "date": "2026-04-15",
+            "name": "Amazon.com",
+            "merchant_name": "Amazon",
+            "amount": 134.99,
+            "category": ["Shops", "Online"],
+            "account_id": "abc123",
+            "pending": false
+          },
+          {
+            "transaction_id": "tx_002",
+            "date": "2026-04-10",
+            "name": "RENT PAYMENT",
+            "merchant_name": null,
+            "amount": 2200.00,
+            "category": ["Payment", "Rent"],
+            "account_id": "abc123",
+            "pending": false
+          }
+        ]
+      },
+      {
+        "institution_id": "ins_116527",
+        "institution_name": "Fidelity",
+        "accounts": [
+          {
+            "account_id": "def789",
+            "name": "Fidelity Roth IRA",
+            "type": "investment",
+            "subtype": "roth",
+            "current_balance": 58400.00,
+            "available_balance": null,
+            "iso_currency_code": "USD"
+          }
+        ],
+        "transactions": []
+      },
+      {
+        "institution_id": "ins_116530",
+        "institution_name": "Schwab",
+        "accounts": [
+          {
+            "account_id": "ghi012",
+            "name": "Schwab Brokerage",
+            "type": "investment",
+            "subtype": "brokerage",
+            "current_balance": 34210.75,
+            "available_balance": 1500.00,
+            "iso_currency_code": "USD"
+          }
+        ],
+        "transactions": [
+          {
+            "transaction_id": "tx_003",
+            "date": "2026-04-12",
+            "name": "SCHWAB DIVIDEND",
+            "merchant_name": null,
+            "amount": -85.40,
+            "category": ["Transfer", "Credit"],
+            "account_id": "ghi012",
+            "pending": false
+          }
+        ]
+      }
+    ]
+  },
+  "analysis": {
+    "summary": "Portfolio is healthy across all three institutions with $109,732.25 in total assets. Rent is the dominant monthly expense; investment accounts are growing steadily.",
+    "total_assets_usd": 109732.25,
+    "balance_by_institution": [
+      {
+        "institution": "Chase",
+        "total_balance_usd": 17121.50,
+        "accounts": ["Chase Checking: $4,821.50", "Chase Savings: $12,300.00"]
+      },
+      {
+        "institution": "Fidelity",
+        "total_balance_usd": 58400.00,
+        "accounts": ["Fidelity Roth IRA: $58,400.00"]
+      },
+      {
+        "institution": "Schwab",
+        "total_balance_usd": 34210.75,
+        "accounts": ["Schwab Brokerage: $34,210.75"]
+      }
+    ],
+    "transaction_highlights": [
+      {
+        "date": "2026-04-10",
+        "institution": "Chase",
+        "description": "RENT PAYMENT",
+        "amount_usd": 2200.00,
+        "category": ["Payment", "Rent"]
+      },
+      {
+        "date": "2026-04-15",
+        "institution": "Chase",
+        "description": "Amazon.com",
+        "amount_usd": 134.99,
+        "category": ["Shops", "Online"]
+      },
+      {
+        "date": "2026-04-12",
+        "institution": "Schwab",
+        "description": "SCHWAB DIVIDEND",
+        "amount_usd": -85.40,
+        "category": ["Transfer", "Credit"]
+      }
+    ],
+    "spending_by_category": [
+      { "category": "Rent", "total_usd": 2200.00 },
+      { "category": "Shops / Online", "total_usd": 134.99 }
+    ],
+    "alerts": [
+      "Single transaction > $500: RENT PAYMENT ($2,200.00) on 2026-04-10"
+    ],
+    "insights": [
+      "Rent represents ~84% of monthly cash outflow — consider automating savings transfers on pay day to avoid accidental overspend.",
+      "Schwab dividend of $85.40 received; ensure dividends are set to auto-reinvest to maximize compounding in the brokerage account.",
+      "Emergency fund in Chase Savings ($12,300) covers ~5.6 months of rent — consider moving to a high-yield savings account for better returns."
+    ]
+  }
+}
